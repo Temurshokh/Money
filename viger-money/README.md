@@ -1,4 +1,4 @@
-# V Money 2.1.1 — Personal Finance Web App
+# V Bank 2.1.1 — Personal Finance Web App
 
 A responsive, local-first personal money ledger for desktop and mobile. The app is plain HTML/CSS/JavaScript and has no build step or runtime framework dependency.
 
@@ -43,7 +43,7 @@ Cloud sync is not active until you configure your own Supabase project. The app 
 1. Create a Supabase project and open **SQL Editor**.
 2. Execute `supabase-schema.sql` in full. It creates the required tables and row-level security (RLS) rules.
 3. In Supabase project API settings, copy the **Project URL** and the client-side **publishable key** (or legacy `anon` key).
-4. In V Money → Settings → Synchronization, paste the URL and key, enter an email and password, and select **Войти / создать аккаунт**.
+4. In V Bank → Settings → Synchronization, paste the URL and key, enter an email and password, and select **Войти / создать аккаунт**.
 5. If Supabase email confirmation is enabled, confirm the account from the email before signing in. The app uses password auth and the authenticated user's session; it does not require a service key.
 6. Use **Синхронизировать** to manually start a sync. Signed-in sessions are also synced after local edits when online.
 
@@ -110,7 +110,7 @@ Known future income or expenses can be added under **Прогноз → План
 
 1. Export a JSON backup from the old version first.
 2. Deploy the full release folder to the **same HTTPS origin/domain** as before. Do not change between `www` and non-`www` or move to a different hosting URL unless you export and restore the backup.
-3. Keep the existing browser data. The IndexedDB database remains `viger-money-db`, schema version `1`, key `main-state`; these legacy storage identifiers are intentionally preserved to protect existing V Money data.
+3. Keep the existing browser data. The IndexedDB database remains `viger-money-db`, schema version `1`, key `main-state`; these legacy storage identifiers are intentionally preserved to protect existing V Bank data.
 4. The service-worker cache is bumped to `v-money-v2.1.1`. Reload the site; on the phone, close and reopen the installed PWA if the new shell does not appear.
 
 Do not clear site data or delete IndexedDB during the update. The ZIP changes the application files; it does not directly replace your published website.
@@ -118,3 +118,8 @@ Do not clear site data or delete IndexedDB during the update. The ZIP changes th
 ### Supabase schema update
 
 If cloud sync is configured, run the updated `supabase-schema.sql` once in the project's SQL Editor. It adds the `forecast_mode` column to transactions and creates the `planned_events` table with per-user RLS policies. Local-only installations do not need this step.
+
+
+## Manual income planner
+
+The Forecast page includes a separate manual calculator. Enter an optional starting balance (defaults to current wallet balance), weekly income, optional weekly expenses and a target date. It estimates balances after 7 days, 30 days and on the selected date using a constant weekly net-flow assumption. This is a what-if calculator only: it does not create transactions or modify wallets or history.
