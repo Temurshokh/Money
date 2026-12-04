@@ -1,4 +1,4 @@
-# V Bank 2.1.1 — Personal Finance Web App
+# V Bank — Personal Finance Web App
 
 A responsive, local-first personal money ledger for desktop and mobile. The app is plain HTML/CSS/JavaScript and has no build step or runtime framework dependency.
 
@@ -111,7 +111,7 @@ Known future income or expenses can be added under **Прогноз → План
 1. Export a JSON backup from the old version first.
 2. Deploy the full release folder to the **same HTTPS origin/domain** as before. Do not change between `www` and non-`www` or move to a different hosting URL unless you export and restore the backup.
 3. Keep the existing browser data. The IndexedDB database remains `viger-money-db`, schema version `1`, key `main-state`; these legacy storage identifiers are intentionally preserved to protect existing V Bank data.
-4. The service-worker cache is bumped to `v-money-v2.1.1`. Reload the site; on the phone, close and reopen the installed PWA if the new shell does not appear.
+4. The service-worker cache is bumped to `v-bank-brand-refresh`. Reload the site; on the phone, close and reopen the installed PWA if the new shell does not appear.
 
 Do not clear site data or delete IndexedDB during the update. The ZIP changes the application files; it does not directly replace your published website.
 
