@@ -1,4 +1,3 @@
-V Money 2.1.1
-Build: 2026-11-03
-Forecast patch: rolling completed-week cash flow, one-time transaction marking, planned future events.
-Local database identity preserved for existing installs.
+V Bank
+Brand refresh: banking-style interface, custom V icon, manual weekly-income planner.
+Storage compatibility unchanged: viger-money-db / version 1 / main-state.
