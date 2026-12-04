@@ -211,7 +211,7 @@
   function renderAll() {
     if (!state) return;
     applyTheme();
-    renderDashboard(); renderHistory(); renderWallets(); renderInsights(); renderForecast(); renderManualForecast(); renderGoals(); renderSettings();
+    renderDashboard(); renderHistory(); renderWallets(); renderInsights(); renderForecast(); renderGoals(); renderSettings();
   }
   function renderDashboard() {
     $('#todayLabel').textContent = `ТВОИ ДЕНЬГИ · ${new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }).toUpperCase()}`;
@@ -529,32 +529,6 @@
     $('#forecastChart').innerHTML = `<svg class="forecast-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="График фактического баланса и трёх сценариев прогноза">${grid}${futureBand}${area ? `<path d="${area}" class="forecast-area"/>` : ''}<path d="${cautious}" class="forecast-line forecast-line-cautious"/><path d="${optimistic}" class="forecast-line forecast-line-optimistic"/><path d="${base}" class="forecast-line forecast-line-realistic"/><path d="${actual}" class="forecast-line forecast-line-actual"/><circle cx="${nowX}" cy="${y(model.current)}" r="5" class="forecast-current-dot"/><circle cx="${targetX}" cy="${y(model.forecast.realistic)}" r="5" class="forecast-end-dot"/>${labels}</svg>`;
   }
 
-  function renderManualForecast() {
-    const result = $('#manualForecastResult');
-    if (!result) return;
-    const balanceRaw = $('#manualCurrentBalance').value.trim();
-    const balance = balanceRaw === '' ? totalBalance() : Number(balanceRaw);
-    const income = Number($('#manualWeeklyIncome').value);
-    const expenseRaw = $('#manualWeeklyExpense').value.trim();
-    const expense = expenseRaw === '' ? 0 : Number(expenseRaw);
-    const dateValue = $('#manualTargetDate').value;
-    const today = localDay(new Date());
-    const target = dateValue ? localDay(new Date(dateValue + 'T12:00:00')) : null;
-    if (!Number.isFinite(balance) || balance < 0 || !Number.isFinite(income) || income < 0 || !Number.isFinite(expense) || expense < 0 || !target || Number.isNaN(target.getTime()) || target < today) {
-      result.innerHTML = '<span class="manual-result-empty">Проверь суммы и выбери сегодняшнюю или будущую дату.</span>';
-      return;
-    }
-    const days = Math.round((target.getTime() - today.getTime()) / FORECAST_DAY_MS);
-    const netWeek = income - expense;
-    const estimate = n => Math.round(balance + netWeek * n / 7);
-    const fmt = d => d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
-    const cards = [{label:'Через 7 дней',days:7},{label:'Через 30 дней',days:30},{label:'На ' + fmt(target),days:days}];
-    result.innerHTML = cards.map(card => {
-      const value = estimate(card.days), delta = value - balance;
-      return '<article class="manual-result-card"><small>' + esc(card.label) + '</small><strong class="' + (value >= 0 ? 'positive' : 'negative') + '">' + money(value) + '</strong><span>' + card.days + ' дн. · ' + (delta >= 0 ? '+' : '−') + money(Math.abs(delta)) + '</span></article>';
-    }).join('') + '<div class="manual-result-note">Стартовый баланс: ' + money(balance) + ' · Чистый темп: ' + (netWeek >= 0 ? '+' : '−') + money(Math.abs(netWeek)) + ' в неделю. Предполагается одинаковый недельный доход и расход весь период.</div>';
-  }
-
   function renderForecast() {
     const input = $('#forecastDate'); if (!input) return;
     const today = localDay(new Date());
@@ -849,7 +823,7 @@
     const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1200);
   }
   function exportBackup() {
-    const payload = { app: 'V Bank', version: 2, exportedAt: nowISO(), state };
+    const payload = { app: 'V Money', version: 2, exportedAt: nowISO(), state };
     downloadFile(`v-money-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8'); toast('Резервная копия подготовлена');
   }
   function csvCell(value) { const s = String(value ?? ''); return `"${s.replace(/"/g, '""')}"`; }
@@ -865,7 +839,7 @@
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result); const imported = data?.state || data;
-        if (!imported || !Array.isArray(imported.wallets) || !Array.isArray(imported.transactions) || !Array.isArray(imported.goals)) throw new Error('Структура файла не похожа на резервную копию V Bank.');
+        if (!imported || !Array.isArray(imported.wallets) || !Array.isArray(imported.transactions) || !Array.isArray(imported.goals)) throw new Error('Структура файла не похожа на резервную копию V Money.');
         const hasConflictingLocal = state.transactions.length || state.goals.length || state.wallets.some(w => Number(w.initialBalance) !== 0);
         confirmAction('Восстановить резервную копию?', `Будут заменены текущие данные на содержимое файла. ${hasConflictingLocal ? 'Перед продолжением лучше скачать копию текущих данных.' : ''} Импортированный баланс будет вычислен из кошельков и операций.`, async () => {
           const incoming = clone(imported); incoming.settings = { ...defaultState().settings, ...(incoming.settings || {}) }; incoming.audit = Array.isArray(incoming.audit) ? incoming.audit : []; incoming.plannedEvents = Array.isArray(incoming.plannedEvents) ? incoming.plannedEvents : []; incoming.transactions = incoming.transactions.map(tx => ({ ...tx, forecastMode: tx.forecastMode === 'one-time' ? 'one-time' : 'normal' })); incoming.undoStack = [];
@@ -1055,12 +1029,6 @@
     $('#quickForm').addEventListener('submit', quickSubmit);
     $('#mobileQuickAdd')?.addEventListener('click', () => { navigate('dashboard'); window.setTimeout(() => { const input = $('#quickInput'); input?.scrollIntoView({ behavior: 'smooth', block: 'center' }); input?.focus({ preventScroll: true }); }, 80); });
     $('#forecastDate')?.addEventListener('change', renderForecast);
-    const manualDate = $('#manualTargetDate');
-    if (manualDate && !manualDate.value) { const d = new Date(); d.setDate(d.getDate() + 30); manualDate.value = dateInputValue(d); }
-    ['manualCurrentBalance','manualWeeklyIncome','manualWeeklyExpense','manualTargetDate'].forEach(id => $('#' + id)?.addEventListener('input', renderManualForecast));
-    $('#manualForecastRun')?.addEventListener('click', renderManualForecast);
-    $('[data-manual-days]').forEach(button => button.addEventListener('click', () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + Number(button.dataset.manualDays)); $('#manualTargetDate').value = dateInputValue(d); $('[data-manual-days]').forEach(item => item.classList.toggle('active', item === button)); renderManualForecast(); }));
-
     $('#quickInput').addEventListener('input', () => { const val = $('#quickInput').value.trim(); if (val.startsWith('+')) $('#quickPrefix').textContent = '+'; else if (val.startsWith('-') || val.startsWith('−')) $('#quickPrefix').textContent = '−'; else if (/получ|доход|заработ/i.test(val)) $('#quickPrefix').textContent = '+'; else if (/потрат|расход|отдал|оплат|купил/i.test(val)) $('#quickPrefix').textContent = '−'; else updateQuickUi(); });
     $('#clearQuick').addEventListener('click', () => { $('#quickInput').value = ''; pendingQuickType = null; updateQuickUi(); $('#quickInput').focus(); });
     $('#voiceQuick').addEventListener('click', startVoiceInput);

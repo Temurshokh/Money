@@ -1,15 +1,15 @@
 {
   "id": ".",
-  "name": "V Bank 2.1.1 — личный финансовый журнал",
-  "short_name": "V Bank",
+  "name": "V Money 2.1.1 — личный финансовый журнал",
+  "short_name": "V Money",
   "description": "Быстрый учёт денег, прогноз баланса и финансовые планы.",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#08140f",
-  "theme_color": "#071d17",
+  "background_color": "#0d100e",
+  "theme_color": "#101310",
   "icons": [
     {
       "src": "icon-192.png",
