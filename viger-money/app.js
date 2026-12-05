@@ -206,6 +206,13 @@
     window.setTimeout(() => { node.style.opacity = '0'; node.style.transform = 'translateY(4px)'; window.setTimeout(() => node.remove(), 220); }, 3600);
     $('#liveAnnouncement').textContent = message;
   }
+  function toastUndo(message) {
+    const node = document.createElement('div'); node.className = 'toast success toast-undo';
+    node.innerHTML = `<span class="toast-mark">✓</span><span>${esc(message)}</span><button type="button" data-undo-latest>Отменить</button>`;
+    $('#toastRegion').appendChild(node);
+    window.setTimeout(() => { node.style.opacity = '0'; node.style.transform = 'translateY(4px)'; window.setTimeout(() => node.remove(), 220); }, 5500);
+    $('#liveAnnouncement').textContent = message;
+  }
 
   function applyTheme() {
     const mode = state?.settings?.theme || 'dark';
@@ -786,7 +793,7 @@
     if (data.type === 'transfer' && data.walletId === data.toWalletId) { toast('Нельзя перевести деньги в тот же кошелёк', 'error'); return; }
     const stamp = nowISO(); const tx = { id: uid(), type: data.type, amount, walletId: data.walletId, toWalletId: data.type === 'transfer' ? data.toWalletId : null, description: (data.description || '').trim(), category: data.type === 'transfer' ? 'Перевод' : data.category || 'Прочее', forecastMode: data.type === 'transfer' ? 'normal' : (data.forecastMode === 'one-time' ? 'one-time' : 'normal'), occurredAt: data.occurredAt || stamp, createdAt: stamp, updatedAt: stamp, deletedAt: null };
     state.transactions.push(tx); audit('create', 'transaction', tx.id, null, tx); recordUndo('transaction', tx.id, null, tx); persist();
-    toast(`${tx.type === 'income' ? 'Получено' : tx.type === 'expense' ? 'Расход записан' : 'Перевод записан'} · ${money(tx.amount)}`);
+    toastUndo(`${tx.type === 'income' ? 'Получено' : tx.type === 'expense' ? 'Расход записан' : 'Перевод записан'} · ${money(tx.amount)}`);
   }
   function updateTransaction(id, data) {
     const idx = state.transactions.findIndex(tx => tx.id === id && !tx.deletedAt); if (idx < 0) { toast('Операция не найдена', 'error'); return; }
@@ -1034,6 +1041,7 @@
 
   function bindEvents() {
     document.addEventListener('click', event => {
+      if (event.target.closest('[data-undo-latest]')) { undoLast(); return; }
       const mobileMore = event.target.closest('[data-mobile-more]'); if (mobileMore) { $('#sidebar').classList.toggle('open'); return; }
       const nav = event.target.closest('[data-page]'); if (nav) { navigate(nav.dataset.page); return; }
       const forecastRange = event.target.closest('[data-forecast-range]'); if (forecastRange) { const date = new Date(); date.setHours(0,0,0,0); date.setDate(date.getDate() + Number(forecastRange.dataset.forecastRange)); $('#forecastDate').value = dateInputValue(date); renderForecast(); return; }
@@ -1058,6 +1066,7 @@
       if (event.target.closest('#addPlannedEvent')) { openPlannedEventModal(); return; }
     });
     $('#quickForm').addEventListener('submit', quickSubmit);
+    $('#toggleBalance')?.addEventListener('click', () => { const card = $('.balance-card'); const hidden = card.classList.toggle('balance-hidden'); const button = $('#toggleBalance'); button.setAttribute('aria-pressed', String(hidden)); button.setAttribute('aria-label', hidden ? 'Показать баланс' : 'Скрыть баланс'); button.title = hidden ? 'Показать баланс' : 'Скрыть баланс'; button.textContent = hidden ? '◌' : '◉'; });
     $('#mobileQuickAdd')?.addEventListener('click', () => { navigate('dashboard'); window.setTimeout(() => { const input = $('#quickInput'); input?.scrollIntoView({ behavior: 'smooth', block: 'center' }); input?.focus({ preventScroll: true }); }, 80); });
     $('#forecastDate')?.addEventListener('change', renderForecast);
     const manualDate = $('#manualTargetDate');
