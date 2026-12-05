@@ -76,16 +76,36 @@
     }).catch(err => { dbFailed = true; dbPromise = null; throw err; });
     return dbPromise;
   }
+  function isUsableStoredState(value) {
+    return !!value && Array.isArray(value.wallets) && Array.isArray(value.transactions);
+  }
+  function readLocalStoredState() {
+    try {
+      const text = localStorage.getItem(`viger-money:${STATE_KEY}`);
+      if (!text) return null;
+      const value = JSON.parse(text);
+      return isUsableStoredState(value) ? value : null;
+    } catch { return null; }
+  }
   async function storageGet() {
+    let indexedValue = null, indexedAvailable = false;
     try {
       const db = await openDB();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction('kv', 'readonly'); const req = tx.objectStore('kv').get(STATE_KEY);
-        req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error);
+      indexedAvailable = true;
+      indexedValue = await new Promise((resolve, reject) => {
+        const tx = db.transaction('kv', 'readonly');
+        const req = tx.objectStore('kv').get(STATE_KEY);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => reject(req.error);
       });
-    } catch (e) {
-      try { const text = localStorage.getItem(`viger-money:${STATE_KEY}`); return text ? JSON.parse(text) : clone(memoryFallback); } catch { return clone(memoryFallback); }
+    } catch { /* fall through to the localStorage recovery copy */ }
+    if (isUsableStoredState(indexedValue)) return indexedValue;
+    const localValue = readLocalStoredState();
+    if (isUsableStoredState(localValue)) {
+      if (indexedAvailable) { try { await storageSet(localValue); } catch {} }
+      return localValue;
     }
+    return isUsableStoredState(memoryFallback) ? clone(memoryFallback) : null;
   }
   async function storageSet(value) {
     try {
@@ -1044,7 +1064,7 @@
     if (manualDate && !manualDate.value) { const d = new Date(); d.setDate(d.getDate()+30); manualDate.value = dateInputValue(d); }
     ['manualCurrentBalance','manualWeeklyIncome','manualWeeklyExpense','manualTargetDate'].forEach(id => $('#'+id)?.addEventListener('input',renderManualForecast));
     $('#manualForecastRun')?.addEventListener('click',renderManualForecast);
-    $('[data-manual-days]').forEach(button=>button.addEventListener('click',()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+Number(button.dataset.manualDays));$('#manualTargetDate').value=dateInputValue(d);$('[data-manual-days]').forEach(x=>x.classList.toggle('active',x===button));renderManualForecast();}));
+    $$('[data-manual-days]').forEach(button=>button.addEventListener('click',()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+Number(button.dataset.manualDays));$('#manualTargetDate').value=dateInputValue(d);$$('[data-manual-days]').forEach(x=>x.classList.toggle('active',x===button));renderManualForecast();}));
 
     $('#quickInput').addEventListener('input', () => { const val = $('#quickInput').value.trim(); if (val.startsWith('+')) $('#quickPrefix').textContent = '+'; else if (val.startsWith('-') || val.startsWith('−')) $('#quickPrefix').textContent = '−'; else if (/получ|доход|заработ/i.test(val)) $('#quickPrefix').textContent = '+'; else if (/потрат|расход|отдал|оплат|купил/i.test(val)) $('#quickPrefix').textContent = '−'; else updateQuickUi(); });
     $('#clearQuick').addEventListener('click', () => { $('#quickInput').value = ''; pendingQuickType = null; updateQuickUi(); $('#quickInput').focus(); });
