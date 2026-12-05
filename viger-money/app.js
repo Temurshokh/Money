@@ -1064,7 +1064,7 @@
     if (manualDate && !manualDate.value) { const d = new Date(); d.setDate(d.getDate()+30); manualDate.value = dateInputValue(d); }
     ['manualCurrentBalance','manualWeeklyIncome','manualWeeklyExpense','manualTargetDate'].forEach(id => $('#'+id)?.addEventListener('input',renderManualForecast));
     $('#manualForecastRun')?.addEventListener('click',renderManualForecast);
-    $('[data-manual-days]').forEach(button=>button.addEventListener('click',()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+Number(button.dataset.manualDays));$('#manualTargetDate').value=dateInputValue(d);$('[data-manual-days]').forEach(x=>x.classList.toggle('active',x===button));renderManualForecast();}));
+    $$('[data-manual-days]').forEach(button=>button.addEventListener('click',()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+Number(button.dataset.manualDays));$('#manualTargetDate').value=dateInputValue(d);$$('[data-manual-days]').forEach(x=>x.classList.toggle('active',x===button));renderManualForecast();}));
 
     $('#quickInput').addEventListener('input', () => { const val = $('#quickInput').value.trim(); if (val.startsWith('+')) $('#quickPrefix').textContent = '+'; else if (val.startsWith('-') || val.startsWith('−')) $('#quickPrefix').textContent = '−'; else if (/получ|доход|заработ/i.test(val)) $('#quickPrefix').textContent = '+'; else if (/потрат|расход|отдал|оплат|купил/i.test(val)) $('#quickPrefix').textContent = '−'; else updateQuickUi(); });
     $('#clearQuick').addEventListener('click', () => { $('#quickInput').value = ''; pendingQuickType = null; updateQuickUi(); $('#quickInput').focus(); });
