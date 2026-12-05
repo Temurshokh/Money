@@ -1040,7 +1040,8 @@
   }
 
   function bindEvents() {
-    document.addEventListener('click', event => {\n      if (event.target.closest('[data-undo-latest]')) { undoLast(); return; }
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-undo-latest]')) { undoLast(); return; }
       const mobileMore = event.target.closest('[data-mobile-more]'); if (mobileMore) { $('#sidebar').classList.toggle('open'); return; }
       const nav = event.target.closest('[data-page]'); if (nav) { navigate(nav.dataset.page); return; }
       const forecastRange = event.target.closest('[data-forecast-range]'); if (forecastRange) { const date = new Date(); date.setHours(0,0,0,0); date.setDate(date.getDate() + Number(forecastRange.dataset.forecastRange)); $('#forecastDate').value = dateInputValue(date); renderForecast(); return; }
