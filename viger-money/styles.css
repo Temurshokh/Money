@@ -126,3 +126,6 @@ body.light{--bg:#f0f5f8;--surface:#fff;--surface-2:#f5f9fb;--surface-3:#e9f1f5;-
   .quick-bottom .input-hint{font-size:9px}
   .type-chip{font-size:11px}
 }
+
+/* Sidebar presentation link */
+.presentation-link{text-decoration:none;color:inherit}.presentation-link .presentation-out{margin-left:auto;color:var(--muted);font-size:11px}.presentation-link:hover .presentation-out{color:var(--green)}
